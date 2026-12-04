@@ -1,0 +1,525 @@
+{
+  "info": {
+    "_postman_id": "14e1488f-601c-4c37-be9d-556495702125",
+    "name": "Blockchain Lab",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30328906"
+  },
+  "item": [
+    {
+      "name": "testy negatywne",
+      "item": [
+        {
+          "name": "brak pol",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"sender\": \"{{nodeId}}\", \"recipient\": \"Bob\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ujemna kwota",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"sender\": \"{{nodeId}}\", \"recipient\": \"Bob\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "kwota jako tekst",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"sender\": \"{{nodeId}}\", \"recipient\": \"Bob\", \"amount\": \"abc\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "nadawca = odbiorca",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"sender\": \"{{nodeId}}\", \"recipient\": \"{{nodeId}}\", \"amount\": 0.1 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "bledny json",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sender\": \"Alice\", \"amount\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "dodatkowe pole",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"sender\": \"{{nodeId}}\", \"recipient\": \"Bob\", \"amount\": 0.1, \"admin\": true, \"fee\": -5 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "duza liczba",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"sender\": \"{{nodeId}}\", \"recipient\": \"Bob\", \"amount\": 1000000000000000000000000000000 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "new"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "GET /chain",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Struktura JSON: chain i length\", function () {",
+              "    pm.expect(json).to.have.property(\"chain\");",
+              "    pm.expect(json).to.have.property(\"length\");",
+              "});",
+              "",
+              "pm.test(\"Długość zgodna z liczbą bloków\", function () {",
+              "    pm.expect(json.chain.length).to.eql(json.length);",
+              "});",
+              "",
+              "// świeży węzeł (tylko geneza) - usuwamy stary lastHash",
+              "if (json.length === 1) {",
+              "    pm.environment.unset(\"lastHash\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/chain",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "chain"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /transactions/new",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Odpowiedź zawiera numer bloku\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"message\");",
+              "    pm.expect(json.message).to.include(\"bloku\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"sender\": \"{{nodeId}}\",\r\n    \"recipient\": \"Bob\",\r\n    \"amount\": 0.5\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/transactions/new",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transactions",
+            "new"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /mine",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Skrót bloku spełnia warunek trudności\", function () {",
+              "    pm.expect(json.hash.startsWith(\"0000\")).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"Pierwsza transakcja to nagroda (coinbase)\", function () {",
+              "    pm.expect(json.block.transactions[0].sender).to.eql(\"0\");",
+              "});",
+              "",
+              "const lastHash = pm.environment.get(\"lastHash\");",
+              "if (lastHash) {",
+              "    pm.test(\"previous_hash zgodny z lastHash\", function () {",
+              "        pm.expect(json.block.previous_hash).to.eql(lastHash);",
+              "    });",
+              "}",
+              "",
+              "// zapamiętanie skrótu i identyfikatora węzła",
+              "pm.environment.set(\"lastHash\", json.hash);",
+              "pm.environment.set(\"nodeId\", json.block.transactions[0].recipient);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/mine",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "mine"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /mine bez klucza",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Komunikat o kluczu API\", function () {",
+              "    pm.expect(pm.response.json().error).to.include(\"X-API-Key\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}",
+            "disabled": true
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/mine",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "mine"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /mine zly klucz",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Komunikat o kluczu API\", function () {",
+              "    pm.expect(pm.response.json().error).to.include(\"X-API-Key\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "zly-zly"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/mine",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "mine"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /transactions/pending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/transactions/pending",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transactions",
+            "pending"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /block/<index",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Zwrócony blok ma żądany indeks\", function () {",
+              "    pm.expect(json.block.index).to.eql(2);",
+              "});",
+              "",
+              "pm.test(\"Skrót spełnia warunek trudności\", function () {",
+              "    pm.expect(json.hash.startsWith(\"0000\")).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/block/2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "block",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /block/<index Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Komunikat błędu\", function () {",
+              "    pm.expect(pm.response.json()).to.have.property(\"error\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/block/99999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "block",
+            "99999"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
